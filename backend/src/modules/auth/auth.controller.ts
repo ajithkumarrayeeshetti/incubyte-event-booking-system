@@ -5,7 +5,7 @@ import { registerUser, loginUser } from './auth.service';
 export const register = async (req: Request, res: Response) => {
   const result = registerSchema.safeParse(req.body);
   if (!result.success) {
-    return res.status(400).json({ error: result.error.errors });
+    return res.status(400).json({ error: result.error.errors.map(e => e.message) });
   }
 
   try {
@@ -22,7 +22,7 @@ export const register = async (req: Request, res: Response) => {
 export const login = async (req: Request, res: Response) => {
   const result = loginSchema.safeParse(req.body);
   if (!result.success) {
-    return res.status(400).json({ error: result.error.errors });
+    return res.status(400).json({ error: result.error.errors.map(e => e.message) });
   }
 
   try {

@@ -10,7 +10,6 @@ app.use('/api/auth', authRoutes);
 
 describe('POST /api/auth/register', () => {
   beforeEach(async () => {
-    // Only clean User table to avoid foreign key issues if any
     await prisma.user.deleteMany();
   });
 
@@ -25,5 +24,43 @@ describe('POST /api/auth/register', () => {
     expect(response.status).toBe(201);
   });
 
-  // ... (rest of tests)
+  it('should fail with missing name', async () => {
+    const response = await request(app).post('/api/auth/register').send({
+      email: 'john@example.com',
+      password: 'Password123!',
+    });
+    expect(response.status).toBe(400);
+  });
+
+  it('should fail with invalid email format', async () => {
+    const response = await request(app).post('/api/auth/register').send({
+      name: 'John Doe',
+      email: 'invalid-email',
+      password: 'Password123!',
+    });
+    expect(response.status).toBe(400);
+  });
+
+  it('should fail with weak password', async () => {
+    const response = await request(app).post('/api/auth/register').send({
+      name: 'John Doe',
+      email: 'john@example.com',
+      password: '123',
+    });
+    expect(response.status).toBe(400);
+  });
+
+  it('should reject duplicate email (case-insensitive)', async () => {
+    const user = {
+      name: 'John Doe',
+      email: 'JOHN@example.com',
+      password: 'Password123!',
+    };
+    await request(app).post('/api/auth/register').send(user);
+    const response = await request(app).post('/api/auth/register').send({
+      ...user,
+      email: 'john@example.com',
+    });
+    expect(response.status).toBe(409);
+  });
 });
