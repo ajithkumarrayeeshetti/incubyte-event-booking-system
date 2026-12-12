@@ -51,19 +51,22 @@ export const cancelBooking = async (userId: string, input: CancelBookingInput) =
     if (booking.status === 'CANCELLED') throw new Error('Booking already cancelled');
     if (booking.event.dateTime <= new Date()) throw new Error('Event has started');
 
-    // Restore seats
+    // Use row lock to prevent concurrent cancellation
+    const updatedBooking = await tx.booking.update({
+      where: { id: input.bookingId, status: 'CONFIRMED' },
+      data: { status: 'CANCELLED', cancelledAt: new Date() }
+    });
+
+    if (!updatedBooking) {
+      throw new Error('Booking already cancelled');
+    }
+
+    // Restore seats only if booking was successfully marked as cancelled
     await tx.event.update({
       where: { id: booking.eventId },
       data: { availableSeats: { increment: booking.tickets } }
     });
 
-    // Mark as cancelled
-    return await tx.booking.update({
-      where: { id: input.bookingId },
-      data: {
-        status: 'CANCELLED',
-        cancelledAt: new Date()
-      }
-    });
+    return updatedBooking;
   });
 };
