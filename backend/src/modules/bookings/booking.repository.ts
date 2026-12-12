@@ -41,32 +41,41 @@ export const getBookingsByUser = async (userId: string) => {
 
 export const cancelBooking = async (userId: string, input: CancelBookingInput) => {
   return await prisma.$transaction(async (tx) => {
-    const booking = await tx.booking.findUnique({
-      where: { id: input.bookingId },
-      include: { event: true }
-    });
+    // Perform raw SQL atomic update with row locking to prevent double cancellation race condition
+    const updatedBookings = await tx.$queryRaw<Array<{ id: string; userId: string; eventId: string; tickets: number; status: string }>>`
+      UPDATE "Booking"
+      SET "status" = 'CANCELLED'::"BookingStatus", "cancelledAt" = NOW()
+      WHERE "id" = ${input.bookingId} AND "status" = 'CONFIRMED'::"BookingStatus"
+      RETURNING *;
+    `;
 
-    if (!booking) throw new Error('Booking not found');
-    if (booking.userId !== userId) throw new Error('Unauthorized cancellation');
-    if (booking.status === 'CANCELLED') throw new Error('Booking already cancelled');
-    if (booking.event.dateTime <= new Date()) throw new Error('Event has started');
-
-    // Use row lock to prevent concurrent cancellation
-    const updatedBooking = await tx.booking.update({
-      where: { id: input.bookingId, status: 'CONFIRMED' },
-      data: { status: 'CANCELLED', cancelledAt: new Date() }
-    });
-
-    if (!updatedBooking) {
+    if (!updatedBookings || updatedBookings.length === 0) {
+      // Check why it failed to update
+      const existing = await tx.booking.findUnique({
+        where: { id: input.bookingId },
+        include: { event: true }
+      });
+      if (!existing) throw new Error('Booking not found');
+      if (existing.userId !== userId) throw new Error('Unauthorized cancellation');
+      if (existing.status === 'CANCELLED') throw new Error('Booking already cancelled');
+      if (existing.event.dateTime <= new Date()) throw new Error('Event has started');
       throw new Error('Booking already cancelled');
     }
 
-    // Restore seats only if booking was successfully marked as cancelled
+    const booking = updatedBookings[0];
+
+    // Check ownership & event date
+    const event = await tx.event.findUnique({ where: { id: booking.eventId } });
+    if (!event) throw new Error('Event not found');
+    if (booking.userId !== userId) throw new Error('Unauthorized cancellation');
+    if (event.dateTime <= new Date()) throw new Error('Event has started');
+
+    // Restore seats atomically
     await tx.event.update({
       where: { id: booking.eventId },
       data: { availableSeats: { increment: booking.tickets } }
     });
 
-    return updatedBooking;
+    return await tx.booking.findUnique({ where: { id: booking.id } });
   });
 };
