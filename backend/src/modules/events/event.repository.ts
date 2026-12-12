@@ -1,10 +1,9 @@
 import { PrismaClient } from '@prisma/client';
-import { CreateEventInput } from './event.schema';
+import { CreateEventInput, EventResponse, SearchEventInput } from './event.schema';
 
 const prisma = new PrismaClient();
 
-export const createEvent = async (input: CreateEventInput) => {
-  // Check if eventCode already exists
+export const createEvent = async (input: CreateEventInput): Promise<EventResponse> => {
   const existing = await prisma.event.findUnique({
     where: { code: input.eventCode },
   });
@@ -20,7 +19,7 @@ export const createEvent = async (input: CreateEventInput) => {
       name: input.name,
       venue: input.venue,
       category: input.category,
-      eventDate: input.eventDate,
+      dateTime: input.eventDate,
       ticketPrice: input.ticketPrice,
       availableSeats: input.availableSeats,
       totalSeats,
@@ -29,12 +28,12 @@ export const createEvent = async (input: CreateEventInput) => {
 
   return {
     id: event.id,
-    eventCode: event.code,
+    code: event.code,
     name: event.name,
     venue: event.venue,
     category: event.category,
-    eventDate: event.eventDate,
-    ticketPrice: event.ticketPrice,
+    eventDate: event.dateTime,
+    ticketPrice: Number(event.ticketPrice),
     availableSeats: event.availableSeats,
     totalSeats: event.totalSeats,
     createdAt: event.createdAt,
@@ -42,26 +41,62 @@ export const createEvent = async (input: CreateEventInput) => {
   };
 };
 
-export const getEvent = async (id: string) => {
-  const event = await prisma.event.findUnique({
-    where: { id },
+export const getEvents = async (): Promise<EventResponse[]> => {
+  const events = await prisma.event.findMany({
+    where: { dateTime: { gt: new Date() } },
+    orderBy: { dateTime: 'asc' },
   });
 
-  if (!event) {
-    throw new Error('Event not found');
-  }
-
-  return {
+  return events.map(event => ({
     id: event.id,
-    eventCode: event.code,
+    code: event.code,
     name: event.name,
     venue: event.venue,
     category: event.category,
-    eventDate: event.eventDate,
-    ticketPrice: event.ticketPrice,
+    eventDate: event.dateTime,
+    ticketPrice: Number(event.ticketPrice),
     availableSeats: event.availableSeats,
     totalSeats: event.totalSeats,
     createdAt: event.createdAt,
     updatedAt: event.updatedAt,
+  }));
+};
+
+export const searchEvents = async (input: SearchEventInput): Promise<EventResponse[]> => {
+  const where: any = {
+    dateTime: { gt: new Date() }
   };
+
+  if (input.name) where.name = { contains: input.name, mode: 'insensitive' };
+  if (input.venue) where.venue = { contains: input.venue, mode: 'insensitive' };
+  if (input.category) where.category = { equals: input.category, mode: 'insensitive' };
+  if (input.minPrice !== undefined || input.maxPrice !== undefined) {
+    where.ticketPrice = {};
+    if (input.minPrice !== undefined) where.ticketPrice.gte = input.minPrice;
+    if (input.maxPrice !== undefined) where.ticketPrice.lte = input.maxPrice;
+  }
+  if (input.startDate || input.endDate) {
+    where.dateTime = {};
+    if (input.startDate) where.dateTime.gte = input.startDate;
+    if (input.endDate) where.dateTime.lte = input.endDate;
+  }
+
+  const events = await prisma.event.findMany({
+    where,
+    orderBy: [{ dateTime: 'asc' }, { id: 'asc' }],
+  });
+
+  return events.map(e => ({
+    id: e.id,
+    code: e.code,
+    name: e.name,
+    venue: e.venue,
+    category: e.category,
+    eventDate: e.dateTime,
+    ticketPrice: Number(e.ticketPrice),
+    availableSeats: e.availableSeats,
+    totalSeats: e.totalSeats,
+    createdAt: e.createdAt,
+    updatedAt: e.updatedAt,
+  }));
 };
