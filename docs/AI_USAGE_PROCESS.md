@@ -1,24 +1,23 @@
-# AI Usage & Conversation Preservation
+# AI History Preservation
 
-## Preservation Process
-As per the assessment requirements, the complete history of AI interactions must be preserved.
+## Claude Code
+Original Claude Code session transcripts are preserved in `prompts/claude/` in their native `.jsonl` format. 
+These files are archived using `scripts/archive-claude-history.ps1`.
 
-1. **Session Logging**: Each session with Claude Code is logged.
-2. **Exporting**: At the end of each phase or major milestone, the conversation history will be exported to `prompts/`.
-3. **Format**: Markdown files named `prompts/session-<timestamp>-<id>.md`.
-4. **Redaction**: Only local paths, personal names, and credentials will be redacted. Original logic and advice will remain untouched.
+**Archival Checklist:**
+1. Run `.\scripts\archive-claude-history.ps1` to capture latest session states.
+2. Inspect the `.jsonl` files for any accidental exposure of credentials or sensitive local paths.
+3. Commit the `.jsonl` files to the repository.
 
-## AI Roles
-- **Claude Code**: Primary implementation assistant, code reviewer, and TDD driver.
-- **ChatGPT**: Initial requirements analysis, planning, and architectural brainstorming.
+## ChatGPT
+If ChatGPT was used for planning or code suggestions:
+- **Export Method**: Provide public share links or copy the full markdown transcript into a new file in `prompts/chatgpt/`.
+- **Naming Convention**: `prompts/chatgpt/session-<date>-<topic>.md`.
+- **Status**: Currently, no ChatGPT history has been archived. The user must provide these transcripts if they wish them to be included in the final assessment deliverables.
 
-## Attribution Policy
-Every commit message for code generated or significantly influenced by AI will include the co-author trailer:
-
-```text
-<Commit message>
-
-Co-authored-by: Claude <AI@users.noreply.github.com>
-```
-
-This ensures transparency in the development process and honors the assessment's integrity rules.
+## Final Archival
+Before final submission:
+1. Ensure all Claude sessions are closed.
+2. Run the archival script one last time.
+3. Verify that all manual entries for ChatGPT are present.
+4. Ensure no summaries or reconstructions are used.
