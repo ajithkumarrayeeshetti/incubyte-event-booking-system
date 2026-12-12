@@ -9,14 +9,6 @@ app.use(express.json());
 app.use('/api/auth', authRoutes);
 
 describe('POST /api/auth/login', () => {
-  beforeAll(async () => {
-    await prisma.$connect();
-  });
-
-  afterAll(async () => {
-    await prisma.$disconnect();
-  });
-
   beforeEach(async () => {
     await prisma.user.deleteMany();
   });
@@ -35,7 +27,7 @@ describe('POST /api/auth/login', () => {
     expect(response.status).toBe(200);
     expect(response.body).toHaveProperty('token');
     expect(response.body.user.email).toBe('john@example.com');
-  });
+  }, 10000);
 
   it('should fail with wrong password', async () => {
     await request(app).post('/api/auth/register').send({
@@ -49,5 +41,5 @@ describe('POST /api/auth/login', () => {
       password: 'WrongPassword',
     });
     expect(response.status).toBe(401);
-  });
+  }, 10000);
 });

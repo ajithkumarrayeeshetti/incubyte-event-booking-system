@@ -1,7 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
-import { RegisterInput, LoginInput } from './auth.schema';
-import jwt from 'jsonwebtoken';
+import { RegisterInput } from './auth.schema';
 
 const prisma = new PrismaClient();
 
@@ -24,26 +23,4 @@ export const registerUser = async (input: RegisterInput) => {
     }
     throw e;
   }
-};
-
-export const loginUser = async (input: LoginInput) => {
-  const user = await prisma.user.findUnique({
-    where: { email: input.email },
-  });
-
-  if (!user || !(await bcrypt.compare(input.password, user.passwordHash))) {
-    throw new Error('Invalid credentials');
-  }
-
-  const secret = process.env.JWT_SECRET || 'supersecret';
-  const token = jwt.sign(
-    { userId: user.id, role: user.role },
-    secret,
-    { expiresIn: '1h' }
-  );
-
-  return {
-    user: { id: user.id, email: user.email, name: user.name, role: user.role },
-    token,
-  };
 };
