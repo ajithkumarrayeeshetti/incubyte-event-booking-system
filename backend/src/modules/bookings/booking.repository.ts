@@ -1,5 +1,5 @@
 import { PrismaClient } from '@prisma/client';
-import { BookingInput } from './booking.schema';
+import { BookingInput, CancelBookingInput } from './booking.schema';
 
 const prisma = new PrismaClient();
 
@@ -36,5 +36,34 @@ export const getBookingsByUser = async (userId: string) => {
     where: { userId },
     include: { event: true },
     orderBy: { bookedAt: 'desc' },
+  });
+};
+
+export const cancelBooking = async (userId: string, input: CancelBookingInput) => {
+  return await prisma.$transaction(async (tx) => {
+    const booking = await tx.booking.findUnique({
+      where: { id: input.bookingId },
+      include: { event: true }
+    });
+
+    if (!booking) throw new Error('Booking not found');
+    if (booking.userId !== userId) throw new Error('Unauthorized cancellation');
+    if (booking.status === 'CANCELLED') throw new Error('Booking already cancelled');
+    if (booking.event.dateTime <= new Date()) throw new Error('Event has started');
+
+    // Restore seats
+    await tx.event.update({
+      where: { id: booking.eventId },
+      data: { availableSeats: { increment: booking.tickets } }
+    });
+
+    // Mark as cancelled
+    return await tx.booking.update({
+      where: { id: input.bookingId },
+      data: {
+        status: 'CANCELLED',
+        cancelledAt: new Date()
+      }
+    });
   });
 };

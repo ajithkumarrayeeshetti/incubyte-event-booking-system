@@ -1,10 +1,13 @@
 import { z } from 'zod';
 
 export const bookingSchema = z.object({
-  tickets: z.number()
-    .int('Tickets must be an integer')
-    .min(1, 'At least 1 ticket is required')
-    .max(10, 'Cannot book more than 10 tickets at once'),
+  tickets: z.number().int().min(1)
 });
 
 export type BookingInput = z.infer<typeof bookingSchema>;
+
+export const cancelBookingSchema = z.object({
+  bookingId: z.string().uuid()
+});
+
+export type CancelBookingInput = z.infer<typeof cancelBookingSchema>;
