@@ -32,16 +32,21 @@ model Event {
 }
 
 model Booking {
-  id         String        @id @default(uuid())
-  userId     String
-  eventId    String
-  quantity   Int
-  totalPrice Decimal
-  status     BookingStatus @default(CONFIRMED)
-  createdAt  DateTime      @default(now())
+  id          String        @id @default(uuid())
+  userId      String
+  eventId     String
+  tickets     Int
+  unitPrice   Decimal
+  totalPrice  Decimal
+  status      BookingStatus @default(CONFIRMED)
+  bookedAt    DateTime      @default(now())
+  cancelledAt DateTime?
 
   user  User  @relation(fields: [userId], references: [id])
   event Event @relation(fields: [eventId], references: [id])
+
+  @@index([userId])
+  @@index([eventId])
 }
 
 enum Role {

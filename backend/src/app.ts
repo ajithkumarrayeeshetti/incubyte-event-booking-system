@@ -3,6 +3,8 @@ import helmet from 'helmet';
 import cors from 'cors';
 import rateLimit from 'express-rate-limit';
 import { authRoutes } from './modules/auth/auth.routes';
+import eventRoutes from './modules/events/event.routes';
+import bookingRoutes from './modules/bookings/booking.routes';
 
 const app = express();
 
@@ -17,6 +19,8 @@ const limiter = rateLimit({
 app.use('/api/', limiter);
 
 app.use('/api/auth', authRoutes);
+app.use('/api/events', eventRoutes);
+app.use('/api/events', bookingRoutes);
 
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
   console.error(err.stack);
