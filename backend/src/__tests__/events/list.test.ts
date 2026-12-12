@@ -30,7 +30,7 @@ describe('GET /api/events', () => {
 
     await prisma.event.create({
       data: {
-        code: 'EVT-1',
+        code: 'EVT-LIST-001',
         name: 'Future Event',
         venue: 'Stadium',
         category: 'Concert',

@@ -30,7 +30,7 @@ describe('GET /api/events/search', () => {
 
     await prisma.event.create({
       data: {
-        code: 'EVT-1',
+        code: 'EVT-SEARCH-001',
         name: 'Music Festival',
         venue: 'Stadium',
         category: 'Concert',

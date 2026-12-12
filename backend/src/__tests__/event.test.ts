@@ -3,13 +3,13 @@ import express from 'express';
 import { PrismaClient } from '@prisma/client';
 import { authRoutes } from '../modules/auth/auth.routes';
 import { eventRoutes } from '../modules/events/event.routes';
-import { authenticate } from '../middleware/auth.middleware';
+import { authenticate, authorize } from '../middleware/rbac.middleware';
 
 const prisma = new PrismaClient();
 const app = express();
 app.use(express.json());
 app.use('/api/auth', authRoutes);
-app.use('/api/events', authenticate, eventRoutes); // Need to implement this
+app.use('/api/events', authenticate, authorize(['ADMIN']), eventRoutes);
 
 describe('POST /api/events', () => {
   beforeAll(async () => {

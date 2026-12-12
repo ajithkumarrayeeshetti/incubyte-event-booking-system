@@ -30,7 +30,7 @@ describe('POST /api/events/:id/book', () => {
 
   it('should successfully book 2 tickets for an upcoming event', async () => {
     const user = await prisma.user.create({
-      data: { name: 'Test User', email: 'user@test.com', passwordHash: 'hash', role: 'USER' }
+      data: { email: 'user@test.com', passwordHash: 'hash', role: 'USER', name: 'Test User' }
     });
     const token = jwt.sign({ userId: user.id, role: user.role }, process.env.JWT_SECRET || 'supersecret');
 
