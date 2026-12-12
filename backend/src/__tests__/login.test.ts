@@ -10,7 +10,7 @@ app.use('/api/auth', authRoutes);
 
 describe('POST /api/auth/login', () => {
   beforeEach(async () => {
-    await prisma.user.deleteMany();
+    await prisma.booking.deleteMany(); await prisma.event.deleteMany(); await prisma.user.deleteMany();
   });
 
   it('should login successfully', async () => {
@@ -43,3 +43,4 @@ describe('POST /api/auth/login', () => {
     expect(response.status).toBe(401);
   }, 10000);
 });
+

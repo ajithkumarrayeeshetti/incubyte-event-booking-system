@@ -25,7 +25,7 @@ describe('POST /api/events/:id/book', () => {
   beforeEach(async () => {
     await prisma.booking.deleteMany();
     await prisma.event.deleteMany();
-    await prisma.user.deleteMany();
+    await prisma.booking.deleteMany(); await prisma.event.deleteMany(); await prisma.user.deleteMany();
   });
 
   it('should successfully book 2 tickets for an upcoming event', async () => {
@@ -55,3 +55,4 @@ describe('POST /api/events/:id/book', () => {
     expect(response.status).toBe(201);
   });
 });
+

@@ -18,7 +18,7 @@ describe('POST /api/auth/register', () => {
   });
 
   beforeEach(async () => {
-    await prisma.user.deleteMany();
+    await prisma.booking.deleteMany(); await prisma.event.deleteMany(); await prisma.user.deleteMany();
   });
 
   it('should register a new user successfully', async () => {
@@ -40,3 +40,4 @@ describe('POST /api/auth/register', () => {
     expect(response.status).toBe(400);
   }, 10000);
 });
+

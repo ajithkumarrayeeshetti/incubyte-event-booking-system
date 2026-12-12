@@ -23,7 +23,7 @@ describe('POST /api/events', () => {
   beforeEach(async () => {
     await prisma.booking.deleteMany();
     await prisma.event.deleteMany();
-    await prisma.user.deleteMany();
+    await prisma.booking.deleteMany(); await prisma.event.deleteMany(); await prisma.user.deleteMany();
   });
 
   it('should successfully create an event as admin', async () => {
@@ -47,3 +47,4 @@ describe('POST /api/events', () => {
     expect(response.body.eventCode).toBe('HYD-MUSIC-001');
   });
 });
+

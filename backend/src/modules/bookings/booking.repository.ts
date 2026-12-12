@@ -5,7 +5,6 @@ const prisma = new PrismaClient();
 
 export const createBooking = async (userId: string, eventId: string, input: BookingInput) => {
   return await prisma.$transaction(async (tx) => {
-    // 1. Get event and lock the row
     const event = await tx.event.findUnique({
       where: { id: eventId },
     });
@@ -14,14 +13,12 @@ export const createBooking = async (userId: string, eventId: string, input: Book
     if (event.dateTime < new Date()) throw new Error('Event already started');
     if (event.availableSeats < input.tickets) throw new Error('Insufficient seats');
 
-    // 2. Decrement seats
     await tx.event.update({
       where: { id: eventId },
       data: { availableSeats: { decrement: input.tickets } },
     });
 
-    // 3. Create booking
-    const booking = await tx.booking.create({
+    return await tx.booking.create({
       data: {
         userId,
         eventId,
@@ -31,7 +28,13 @@ export const createBooking = async (userId: string, eventId: string, input: Book
         status: 'CONFIRMED',
       },
     });
+  });
+};
 
-    return booking;
+export const getBookingsByUser = async (userId: string) => {
+  return await prisma.booking.findMany({
+    where: { userId },
+    include: { event: true },
+    orderBy: { bookedAt: 'desc' },
   });
 };

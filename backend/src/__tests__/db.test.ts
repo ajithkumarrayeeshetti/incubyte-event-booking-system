@@ -12,7 +12,7 @@ app.get('/test-db', async (req, res) => {
 
 describe('Database Connection', () => {
   beforeEach(async () => {
-    await prisma.user.deleteMany();
+    await prisma.booking.deleteMany(); await prisma.event.deleteMany(); await prisma.user.deleteMany();
   });
 
   it('should connect to the database', async () => {
@@ -21,3 +21,4 @@ describe('Database Connection', () => {
     expect(response.body.count).toBe(0);
   });
 });
+
