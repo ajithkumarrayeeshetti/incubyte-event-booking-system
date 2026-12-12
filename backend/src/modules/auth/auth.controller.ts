@@ -1,0 +1,37 @@
+import { Request, Response } from 'express';
+import { registerSchema, loginSchema } from './auth.schema';
+import { registerUser, loginUser } from './auth.service';
+
+export const register = async (req: Request, res: Response) => {
+  const result = registerSchema.safeParse(req.body);
+  if (!result.success) {
+    return res.status(400).json({ error: result.error.errors });
+  }
+
+  try {
+    const user = await registerUser(result.data);
+    return res.status(201).json(user);
+  } catch (e: any) {
+    if (e.message === 'Email already registered') {
+      return res.status(409).json({ error: e.message });
+    }
+    return res.status(500).json({ error: 'Internal server error' });
+  }
+};
+
+export const login = async (req: Request, res: Response) => {
+  const result = loginSchema.safeParse(req.body);
+  if (!result.success) {
+    return res.status(400).json({ error: result.error.errors });
+  }
+
+  try {
+    const data = await loginUser(result.data);
+    return res.status(200).json(data);
+  } catch (e: any) {
+    if (e.message === 'Invalid credentials') {
+      return res.status(401).json({ error: e.message });
+    }
+    return res.status(500).json({ error: 'Internal server error' });
+  }
+};
