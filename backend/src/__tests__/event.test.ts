@@ -33,7 +33,7 @@ describe('POST /api/events', () => {
       .post('/api/events')
       .set('Authorization', 'Bearer <admin_token>')
       .send({
-        eventCode: 'HYD-MUSIC-001',
+        code: 'HYD-MUSIC-001',
         name: 'Hyderabad Music Festival',
         venue: 'Gachibowli Stadium',
         category: 'Concert',
@@ -44,7 +44,7 @@ describe('POST /api/events', () => {
 
     expect(response.status).toBe(201);
     expect(response.body).toHaveProperty('id');
-    expect(response.body.eventCode).toBe('HYD-MUSIC-001');
+    expect(response.body.code).toBe('HYD-MUSIC-001');
   });
 });
 

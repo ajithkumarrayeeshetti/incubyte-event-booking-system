@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
 import { RegisterInput, LoginInput } from './auth.schema';
 
 const prisma = new PrismaClient();
@@ -39,7 +40,7 @@ export const loginUser = async (input: LoginInput) => {
     throw new Error('Invalid credentials');
   }
 
-  const token = require('jsonwebtoken').sign(
+  const token = jwt.sign(
     { userId: user.id, role: user.role },
     process.env.JWT_SECRET || 'supersecret',
     { expiresIn: '24h' }

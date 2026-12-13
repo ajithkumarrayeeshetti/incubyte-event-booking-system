@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const createEventSchema = z.object({
-  eventCode: z.string()
+  code: z.string()
     .min(1, 'Event code is required')
     .max(50, 'Event code too long')
     .trim(),
@@ -11,18 +11,17 @@ export const createEventSchema = z.object({
     .trim(),
   venue: z.string()
     .min(1, 'Venue is required')
-    .max(200, 'Event name too long')
+    .max(200, 'Venue name too long')
     .trim(),
   category: z.string()
     .min(1, 'Category is required')
     .max(100, 'Category too long')
     .trim(),
-  eventDate: z.date(),
-  ticketPrice: z.number()
+  eventDate: z.coerce.date(),
+  ticketPrice: z.coerce.number()
     .min(0, 'Ticket price must be non-negative')
-    .finite()
-    .transform((v) => v * 100), // Convert to cents
-  availableSeats: z.number()
+    .finite(),
+  availableSeats: z.coerce.number()
     .int('Seats must be an integer')
     .min(0, 'Seats must be non-negative')
     .max(1000000, 'Too many seats'),
@@ -52,6 +51,4 @@ export type EventResponse = {
   ticketPrice: number;
   availableSeats: number;
   totalSeats: number;
-  createdAt: Date;
-  updatedAt: Date;
 };

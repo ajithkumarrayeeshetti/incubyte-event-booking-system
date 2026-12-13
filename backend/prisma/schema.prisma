@@ -28,6 +28,8 @@ model Event {
   ticketPrice    Decimal
   totalSeats     Int
   availableSeats Int
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @default(now()) @updatedAt
   bookings       Booking[]
 }
 

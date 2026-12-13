@@ -5,7 +5,7 @@ const prisma = new PrismaClient();
 
 export const createEvent = async (input: CreateEventInput): Promise<EventResponse> => {
   const existing = await prisma.event.findUnique({
-    where: { code: input.eventCode },
+    where: { code: input.code },
   });
 
   if (existing) {
@@ -15,7 +15,7 @@ export const createEvent = async (input: CreateEventInput): Promise<EventRespons
   const totalSeats = input.availableSeats;
   const event = await prisma.event.create({
     data: {
-      code: input.eventCode,
+      code: input.code,
       name: input.name,
       venue: input.venue,
       category: input.category,
@@ -36,8 +36,6 @@ export const createEvent = async (input: CreateEventInput): Promise<EventRespons
     ticketPrice: Number(event.ticketPrice),
     availableSeats: event.availableSeats,
     totalSeats: event.totalSeats,
-    createdAt: event.createdAt,
-    updatedAt: event.updatedAt,
   };
 };
 
@@ -56,8 +54,6 @@ export const getEvents = async (): Promise<EventResponse[]> => {
     ticketPrice: Number(event.ticketPrice),
     availableSeats: event.availableSeats,
     totalSeats: event.totalSeats,
-    createdAt: event.createdAt,
-    updatedAt: event.updatedAt,
   }));
 };
 
@@ -68,7 +64,7 @@ export const updateEvent = async (id: string, input: Partial<CreateEventInput>):
       name: input.name,
       venue: input.venue,
       category: input.category,
-      dateTime: input.eventDate,
+      dateTime: input.eventDate ? new Date(input.eventDate) : undefined,
       ticketPrice: input.ticketPrice,
     },
   });
@@ -124,7 +120,5 @@ export const searchEvents = async (input: SearchEventInput): Promise<EventRespon
     ticketPrice: Number(e.ticketPrice),
     availableSeats: e.availableSeats,
     totalSeats: e.totalSeats,
-    createdAt: e.createdAt,
-    updatedAt: e.updatedAt,
   }));
 };
