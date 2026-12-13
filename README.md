@@ -235,6 +235,7 @@ Admin workflow screenshots (captured during Playwright verification) at `docs/sc
 - **Scope**: Admin modal refactor, backend auth/login fix, event schema alignment, end-to-end admin workflow verification, documentation
 - **Attribution**: All AI-assisted commits include `Co-Authored-By: Claude Code <noreply@anthropic.com>` and preserved session history in `prompts/claude/`
 - **Compliance**: Native session transcripts (`0b02c841`, `71231162`, `e5b2aa8b`) copied from `~/.claude/projects/D--Incubyte-Event-Booking/` — no fabrication or reconstruction
+- **ChatGPT**: Original assessment conversation share link: https://chatgpt.com/share/6b1e7801-62f4-83ee-85f4-2c9ed39dfc51 (copied to `prompts/chatgpt/README.md`)
 
 ---
 
