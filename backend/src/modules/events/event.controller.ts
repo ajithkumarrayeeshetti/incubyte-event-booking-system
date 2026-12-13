@@ -5,7 +5,8 @@ import { createEvent as repoCreate, getEvents as repoGet, searchEvents as repoSe
 export const createEvent = async (req: Request, res: Response) => {
   const result = createEventSchema.safeParse(req.body);
   if (!result.success) {
-    return res.status(400).json({ error: result.error.errors.map(e => e.message) });
+    const issues = result.error.issues || (result.error as any).errors || [];
+    return res.status(400).json({ error: issues.map((e: any) => e.message) });
   }
 
   try {
@@ -19,7 +20,7 @@ export const createEvent = async (req: Request, res: Response) => {
   }
 };
 
-export const getEvents = async (req: Request, res: Response) => {
+export const getEvents = async (_req: Request, res: Response) => {
   try {
     const events = await repoGet();
     return res.status(200).json({ data: events });
@@ -31,7 +32,8 @@ export const getEvents = async (req: Request, res: Response) => {
 export const searchEvents = async (req: Request, res: Response) => {
   const result = searchEventSchema.safeParse(req.query);
   if (!result.success) {
-    return res.status(400).json({ error: result.error.errors.map(e => e.message) });
+    const issues = result.error.issues || (result.error as any).errors || [];
+    return res.status(400).json({ error: issues.map((e: any) => e.message) });
   }
 
   try {

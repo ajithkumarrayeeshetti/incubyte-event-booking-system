@@ -23,8 +23,7 @@ app.use('/api/events', eventRoutes);
 app.use('/api/events', bookingRoutes);
 app.use('/api/bookings', bookingRoutes);
 
-app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
-  console.error(err.stack);
+app.use((_err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   res.status(500).json({ error: 'Internal server error' });
 });
 
