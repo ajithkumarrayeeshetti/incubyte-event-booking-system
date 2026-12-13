@@ -1,7 +1,7 @@
 import { Router } from 'express';
-import { createEvent, getEvents, searchEvents, updateEvent, deleteEvent, addSeats } from './event.controller';
-import { authenticate } from '../../middleware/auth.middleware';
-import { authorize } from '../../middleware/rbac.middleware';
+import { createEvent, getEvents, searchEvents, updateEvent, deleteEvent, addSeats } from './event.controller.js';
+import { authenticate } from '../../middleware/auth.middleware.js';
+import { authorize } from '../../middleware/rbac.middleware.js';
 
 const router = Router();
 

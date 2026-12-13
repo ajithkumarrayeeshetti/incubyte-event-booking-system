@@ -1,6 +1,6 @@
-import { Request, Response } from 'express';
-import { createEventSchema, searchEventSchema } from './event.schema';
-import { createEvent as repoCreate, getEvents as repoGet, searchEvents as repoSearch, updateEvent as repoUpdate, deleteEvent as repoDelete, addSeats as repoAddSeats } from './event.repository';
+import type { Request, Response } from 'express';
+import { createEventSchema, searchEventSchema } from './event.schema.js';
+import { createEvent as repoCreate, getEvents as repoGet, searchEvents as repoSearch, updateEvent as repoUpdate, deleteEvent as repoDelete, addSeats as repoAddSeats } from './event.repository.js';
 
 export const createEvent = async (req: Request, res: Response) => {
   const result = createEventSchema.safeParse(req.body);

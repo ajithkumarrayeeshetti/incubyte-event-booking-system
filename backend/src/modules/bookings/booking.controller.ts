@@ -1,7 +1,7 @@
-import { Response } from 'express';
-import { bookingSchema, cancelBookingSchema } from './booking.schema';
-import { createBooking, getBookingsByUser, cancelBooking as repoCancel } from './booking.repository';
-import { AuthRequest } from '../../middleware/auth.middleware';
+import type { Response } from 'express';
+import { bookingSchema, cancelBookingSchema } from './booking.schema.js';
+import { createBooking, getBookingsByUser, cancelBooking as repoCancel } from './booking.repository.js';
+import type { AuthRequest } from '../../middleware/auth.middleware.js';
 
 export const bookEvent = async (req: AuthRequest, res: Response) => {
   const result = bookingSchema.safeParse(req.body);

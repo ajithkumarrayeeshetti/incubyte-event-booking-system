@@ -1,6 +1,6 @@
-import { Request, Response } from 'express';
-import { registerSchema, loginSchema } from './auth.schema';
-import { registerUser, loginUser } from './auth.service';
+import type { Request, Response } from 'express';
+import { registerSchema, loginSchema } from './auth.schema.js';
+import { registerUser, loginUser } from './auth.service.js';
 
 export const register = async (req: Request, res: Response) => {
   const result = registerSchema.safeParse(req.body);

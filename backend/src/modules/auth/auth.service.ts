@@ -1,7 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { RegisterInput, LoginInput } from './auth.schema';
+import type { RegisterInput, LoginInput } from './auth.schema.js';
 
 const prisma = new PrismaClient();
 

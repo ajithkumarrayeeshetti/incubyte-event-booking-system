@@ -1,5 +1,5 @@
 import { PrismaClient } from '@prisma/client';
-import { BookingInput, CancelBookingInput } from './booking.schema';
+import type { BookingInput, CancelBookingInput } from './booking.schema.js';
 
 const prisma = new PrismaClient();
 

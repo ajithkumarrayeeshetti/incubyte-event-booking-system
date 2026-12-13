@@ -1,5 +1,5 @@
 import { PrismaClient } from '@prisma/client';
-import { CreateEventInput, EventResponse, SearchEventInput } from './event.schema';
+import type { CreateEventInput, EventResponse, SearchEventInput } from './event.schema.js';
 
 const prisma = new PrismaClient();
 

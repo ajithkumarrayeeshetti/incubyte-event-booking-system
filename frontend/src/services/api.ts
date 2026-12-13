@@ -1,9 +1,16 @@
 import { Event, SearchFilters, EventsResponse, User, Booking } from '../types';
 import { getEventImage } from '../lib/images';
 
+// Get API base URL from Vite environment variable, default to relative paths for dev
+const API_BASE_URL = import.meta.env.VITE_API_URL || '';
+
 function getAuthHeader(): Record<string, string> {
   const token = localStorage.getItem('eventra_token');
   return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+function getHeaders(): HeadersInit {
+  return { 'Content-Type': 'application/json', ...getAuthHeader() };
 }
 
 interface BookingResponse {
@@ -23,8 +30,8 @@ export async function fetchEvents(filters: SearchFilters = {}): Promise<Event[]>
   if (filters.minPrice !== undefined) params.append('minPrice', String(filters.minPrice));
   if (filters.maxPrice !== undefined) params.append('maxPrice', String(filters.maxPrice));
 
-  const response = await fetch(`${endpoint}?${params.toString()}`, {
-    headers: { 'Content-Type': 'application/json', ...getAuthHeader() },
+  const response = await fetch(`${API_BASE_URL}${endpoint}?${params.toString()}`, {
+    headers: getHeaders(),
   });
 
   if (!response.ok) throw new Error('Failed to fetch events');
@@ -35,8 +42,8 @@ export async function fetchEvents(filters: SearchFilters = {}): Promise<Event[]>
 }
 
 export async function fetchMyBookings(): Promise<Booking[]> {
-  const response = await fetch('/api/bookings/me', {
-    headers: { 'Content-Type': 'application/json', ...getAuthHeader() },
+  const response = await fetch(`${API_BASE_URL}/api/bookings/me`, {
+    headers: getHeaders(),
   });
   if (!response.ok) throw new Error('Failed to fetch bookings');
   const result = await response.json() as BookingResponse;
@@ -44,15 +51,15 @@ export async function fetchMyBookings(): Promise<Booking[]> {
 }
 
 export async function cancelBooking(bookingId: string): Promise<void> {
-  const response = await fetch(`/api/bookings/${bookingId}/cancel`, {
+  const response = await fetch(`${API_BASE_URL}/api/bookings/${bookingId}/cancel`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getAuthHeader() },
+    headers: getHeaders(),
   });
   if (!response.ok) throw new Error('Cancellation failed');
 }
 
 export async function loginApi(email: string, password: string): Promise<{ token: string; user: User }> {
-  const res = await fetch('/api/auth/login', {
+  const res = await fetch(`${API_BASE_URL}/api/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password }),
@@ -62,7 +69,7 @@ export async function loginApi(email: string, password: string): Promise<{ token
 }
 
 export async function registerApi(name: string, email: string, password: string): Promise<void> {
-  const res = await fetch('/api/auth/register', {
+  const res = await fetch(`${API_BASE_URL}/api/auth/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ name, email, password }),

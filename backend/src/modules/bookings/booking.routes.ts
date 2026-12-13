@@ -1,6 +1,6 @@
 import express from 'express';
-import { bookEvent, getMyBookings, cancelBooking } from './booking.controller';
-import { authenticate } from '../../middleware/auth.middleware';
+import { bookEvent, getMyBookings, cancelBooking } from './booking.controller.js';
+import { authenticate } from '../../middleware/auth.middleware.js';
 
 const router = express.Router();
 
