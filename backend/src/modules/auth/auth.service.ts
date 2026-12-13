@@ -18,8 +18,8 @@ export const registerUser = async (input: RegisterInput) => {
       },
     });
     return { id: user.id, email: user.email, name: user.name };
-  } catch (e: any) {
-    if (e.code === 'P2002') {
+  } catch (e: unknown) {
+    if (e instanceof Error && 'code' in e && e.code === 'P2002') {
       throw new Error('Email already registered');
     }
     throw e;

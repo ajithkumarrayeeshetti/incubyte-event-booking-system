@@ -47,8 +47,8 @@ export const AddSeatsModal: React.FC<AddSeatsModalProps> = ({ event, onClose, on
       await onSubmit(data.seats);
       setSuccessMsg(true);
       onClose();
-    } catch (err: any) {
-      setServerError(err.message || 'Failed to add seats');
+    } catch (err: unknown) {
+      setServerError(err instanceof Error ? err.message : 'Failed to add seats');
       setLoading(false);
     }
   };

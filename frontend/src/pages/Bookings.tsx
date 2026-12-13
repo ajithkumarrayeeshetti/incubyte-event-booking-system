@@ -17,8 +17,8 @@ export const Bookings: React.FC = () => {
     setError(null);
     try {
       setBookings(await fetchMyBookings());
-    } catch (err: any) {
-      setError(err.message || 'Failed to load bookings');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to load bookings');
     }
     setLoading(false);
   }, []);
@@ -33,15 +33,15 @@ export const Bookings: React.FC = () => {
     try {
       await cancelBooking(bookingId);
       await load();
-    } catch (err: any) {
-      setCancelError(err.message || 'Cancellation failed');
+    } catch (err: unknown) {
+      setCancelError(err instanceof Error ? err.message : 'Cancellation failed');
       setCancellingId(null);
     }
   };
 
   const canCancel = (b: Booking) =>
     b.status === 'CONFIRMED' &&
-    new Date(b.event.eventDate || (b.event as any).dateTime).getTime() > Date.now();
+    new Date(b.event.eventDate || (b.event as Event & { dateTime?: string }).dateTime).getTime() > Date.now();
 
   if (loading) {
     return (
@@ -105,7 +105,7 @@ export const Bookings: React.FC = () => {
                     <div className="mt-2 space-y-1.5 text-sm text-text-secondary">
                       <div className="flex items-center gap-1.5">
                         <Calendar size={14} className="text-brand-crimson flex-shrink-0" />
-                        {formatDate(b.event.eventDate || (b.event as any).dateTime)}
+                        {formatDate(b.event.eventDate || (b.event as Event & { dateTime?: string }).dateTime)}
                       </div>
                       <div className="flex items-center gap-1.5">
                         <MapPin size={14} className="text-brand-crimson flex-shrink-0" />

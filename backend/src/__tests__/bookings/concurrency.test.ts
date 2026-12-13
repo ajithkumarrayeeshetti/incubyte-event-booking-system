@@ -16,7 +16,6 @@ app.use('/api/bookings', bookingRoutes);
 
 describe('Booking Management API & Concurrency', () => {
   let token: string;
-  let userId: string;
 
   beforeAll(async () => {
     await prisma.$connect();
@@ -34,8 +33,8 @@ describe('Booking Management API & Concurrency', () => {
     const user = await prisma.user.create({
       data: { name: 'Test User', email: 'user@test.com', passwordHash: 'hash', role: 'USER' }
     });
-    userId = user.id;
-    token = jwt.sign({ userId: user.id, role: user.role }, process.env.JWT_SECRET || 'supersecret');
+    const userId = user.id;
+    token = jwt.sign({ userId, role: 'USER' }, process.env.JWT_SECRET || 'supersecret');
   });
 
   it('should retrieve personal bookings via GET /api/bookings/me', async () => {

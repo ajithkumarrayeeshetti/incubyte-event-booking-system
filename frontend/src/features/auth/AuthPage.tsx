@@ -44,8 +44,8 @@ export const AuthPage: React.FC = () => {
       const res = await loginApi(data.email, data.password);
       login(res.token, res.user);
       navigate('/');
-    } catch (err: any) {
-      setServerError(err.message || 'Login failed');
+    } catch (err: unknown) {
+      setServerError(err instanceof Error ? err.message : 'Login failed');
     } finally {
       setLoading(false);
     }
@@ -58,8 +58,8 @@ export const AuthPage: React.FC = () => {
       await registerApi(data.name, data.email, data.password);
       setMode('login');
       setServerError(null);
-    } catch (err: any) {
-      setServerError(err.message || 'Registration failed');
+    } catch (err: unknown) {
+      setServerError(err instanceof Error ? err.message : 'Registration failed');
     } finally {
       setLoading(false);
     }

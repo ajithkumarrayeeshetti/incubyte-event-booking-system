@@ -31,13 +31,6 @@ async function loginViaUi(page: Page) {
   await page.waitForTimeout(700); // allow fonts/images to settle
 }
 
-async function bookOneTicket(page: Page) {
-  await page.getByRole('button', { name: /Book Now/ }).first().click();
-  await page.getByRole('dialog').waitFor();
-  await page.getByRole('button', { name: /Confirm Booking/ }).click();
-  await page.getByText('Tickets booked successfully').waitFor();
-}
-
 async function clearAuth(page: Page) {
   await page.goto('/');
   await page.evaluate(() => window.localStorage.clear());

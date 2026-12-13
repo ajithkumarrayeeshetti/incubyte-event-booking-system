@@ -21,7 +21,7 @@ type EventFormData = z.infer<typeof eventFormSchema>;
 interface EventFormModalProps {
   event?: Event;
   onClose: () => void;
-  onSubmit: (data: any) => void;
+  onSubmit: (data: Record<string, unknown>) => void;
 }
 
 const inputClasses =
@@ -73,8 +73,8 @@ export const EventFormModal: React.FC<EventFormModalProps> = ({ event, onClose, 
         eventDate: combinedDateTime,
       });
       onClose();
-    } catch (err: any) {
-      setServerError(err.message || 'Failed to save event');
+    } catch (err: unknown) {
+      setServerError(err instanceof Error ? err.message : 'Failed to save event');
       setLoading(false);
     }
   };

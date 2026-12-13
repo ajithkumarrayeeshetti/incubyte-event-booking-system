@@ -87,7 +87,7 @@ export const addSeats = async (id: string, seats: number): Promise<EventResponse
 };
 
 export const searchEvents = async (input: SearchEventInput): Promise<EventResponse[]> => {
-  const where: any = {
+  const where: Record<string, unknown> = {
     dateTime: { gt: new Date() }
   };
 

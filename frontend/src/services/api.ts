@@ -6,6 +6,10 @@ function getAuthHeader(): Record<string, string> {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
+interface BookingResponse {
+  data: Booking[];
+}
+
 export async function fetchEvents(filters: SearchFilters = {}): Promise<Event[]> {
   const params = new URLSearchParams();
   const hasFilters = filters.name || filters.venue || (filters.category && filters.category !== 'All Events') || filters.minPrice !== undefined || filters.maxPrice !== undefined || filters.startDate || filters.endDate;
@@ -35,8 +39,8 @@ export async function fetchMyBookings(): Promise<Booking[]> {
     headers: { 'Content-Type': 'application/json', ...getAuthHeader() },
   });
   if (!response.ok) throw new Error('Failed to fetch bookings');
-  const result = await response.json();
-  return result.data.map((b: any) => ({ ...b, event: { ...b.event, imageUrl: getEventImage(b.event.category) } }));
+  const result = await response.json() as BookingResponse;
+  return result.data.map((b) => ({ ...b, event: { ...b.event, imageUrl: getEventImage(b.event.category) } }));
 }
 
 export async function cancelBooking(bookingId: string): Promise<void> {

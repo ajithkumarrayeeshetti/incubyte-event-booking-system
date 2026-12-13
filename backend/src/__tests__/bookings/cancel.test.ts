@@ -11,6 +11,7 @@ const app = express();
 app.use(express.json());
 app.use('/api/auth', authRoutes);
 app.use('/api/events', eventRoutes);
+app.use('/api/events', bookingRoutes);
 app.use('/api/bookings', bookingRoutes);
 
 describe('POST /api/bookings/:id/cancel - Mandatory Tests', () => {
@@ -18,7 +19,6 @@ describe('POST /api/bookings/:id/cancel - Mandatory Tests', () => {
   let otherUserToken: string;
   let adminToken: string;
   let userId: string;
-  let otherUserId: string;
 
   beforeEach(async () => {
     // Setup fresh test users for each test to avoid FK constraints
@@ -31,7 +31,6 @@ describe('POST /api/bookings/:id/cancel - Mandatory Tests', () => {
     const otherUser = await prisma.user.create({
       data: { email: `other-${Date.now()}@test.com`, passwordHash: 'hash', role: 'USER', name: 'Other User' }
     });
-    otherUserId = otherUser.id;
     otherUserToken = jwt.sign({ userId: otherUser.id, role: otherUser.role }, process.env.JWT_SECRET || 'supersecret');
 
     const admin = await prisma.user.create({

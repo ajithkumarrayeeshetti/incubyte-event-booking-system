@@ -26,8 +26,8 @@ export const Home: React.FC = () => {
     try {
       const data = await fetchEvents(filters);
       setEvents(data);
-    } catch (err: any) {
-      if (err.message === 'UNAUTHORIZED') {
+    } catch (err: unknown) {
+      if (err instanceof Error && err.message === 'UNAUTHORIZED') {
         setError('SIGNIN_REQUIRED');
       } else {
         setError(err.message || 'Failed to fetch events');

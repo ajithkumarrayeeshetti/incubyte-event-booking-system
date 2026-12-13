@@ -66,8 +66,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({ event, onClose, onBo
       setSuccessMsg(true);
       onBooked?.();
       setTimeout(() => onClose(), 1800);
-    } catch (err: any) {
-      setServerError(err.message || 'Booking failed');
+    } catch (err: unknown) {
+      setServerError(err instanceof Error ? err.message : 'Booking failed');
       setLoading(false);
     }
   };

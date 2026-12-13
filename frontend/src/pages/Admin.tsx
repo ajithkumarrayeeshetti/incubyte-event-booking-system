@@ -27,8 +27,8 @@ export const Admin: React.FC = () => {
     try {
       const data = await fetchEvents();
       setEvents(data);
-    } catch (err: any) {
-      setError(err.message || 'Failed to load events');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to load events');
     }
     setLoading(false);
   }, []);
@@ -37,7 +37,7 @@ export const Admin: React.FC = () => {
     fetchEventsList();
   }, [fetchEventsList]);
 
-  const handleCreateEvent = async (eventData: any) => {
+  const handleCreateEvent = async (eventData: Record<string, unknown>) => {
     try {
       const token = localStorage.getItem('eventra_token');
       const res = await fetch('/api/events', {
@@ -57,12 +57,12 @@ export const Admin: React.FC = () => {
       const newEvent = await res.json();
       setEvents(prev => [newEvent, ...prev]);
       setShowCreateModal(false);
-    } catch (err: any) {
-      alert(err.message || 'Failed to create event');
+    } catch (err: unknown) {
+      alert(err instanceof Error ? err.message : 'Failed to create event');
     }
   };
 
-  const handleUpdateEvent = async (eventData: any) => {
+  const handleUpdateEvent = async (eventData: Record<string, unknown>) => {
     try {
       const token = localStorage.getItem('eventra_token');
       const res = await fetch(`/api/events/${editingEvent?.id}`, {
@@ -82,8 +82,8 @@ export const Admin: React.FC = () => {
       const updatedEvent = await res.json();
       setEvents(prev => prev.map(e => e.id === editingEvent?.id ? updatedEvent : e));
       setEditingEvent(null);
-    } catch (err: any) {
-      alert(err.message || 'Failed to update event');
+    } catch (err: unknown) {
+      alert(err instanceof Error ? err.message : 'Failed to update event');
     }
   };
 
@@ -105,8 +105,8 @@ export const Admin: React.FC = () => {
 
       setEvents(prev => prev.filter(e => e.id !== deletingEvent.id));
       setDeletingEvent(null);
-    } catch (err: any) {
-      alert(err.message || 'Failed to delete event');
+    } catch (err: unknown) {
+      alert(err instanceof Error ? err.message : 'Failed to delete event');
     }
   };
 
@@ -131,8 +131,8 @@ export const Admin: React.FC = () => {
       const updatedEvent = await res.json();
       setEvents(prev => prev.map(e => e.id === addingSeatsEvent.id ? updatedEvent : e));
       setAddingSeatsEvent(null);
-    } catch (err: any) {
-      alert(err.message || 'Failed to add seats');
+    } catch (err: unknown) {
+      alert(err instanceof Error ? err.message : 'Failed to add seats');
     }
   };
 
