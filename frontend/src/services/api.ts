@@ -2,7 +2,7 @@ import { Event, SearchFilters, EventsResponse, User, Booking } from '../types';
 import { getEventImage } from '../lib/images';
 
 // Get API base URL from Vite environment variable, default to relative paths for dev
-const API_BASE_URL = import.meta.env.VITE_API_URL || '';
+export const API_BASE_URL = import.meta.env.VITE_API_URL || '';
 
 function getAuthHeader(): Record<string, string> {
   const token = localStorage.getItem('eventra_token');
@@ -75,4 +75,69 @@ export async function registerApi(name: string, email: string, password: string)
     body: JSON.stringify({ name, email, password }),
   });
   if (!res.ok) throw new Error('Registration failed');
+}
+
+// Admin event management APIs
+export async function createEventApi(eventData: Record<string, unknown>): Promise<Event> {
+  const res = await fetch(`${API_BASE_URL}/api/events`, {
+    method: 'POST',
+    headers: getHeaders(),
+    body: JSON.stringify(eventData),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(Array.isArray(err.error) ? err.error.join(', ') : err.error || 'Failed to create event');
+  }
+  return res.json();
+}
+
+export async function updateEventApi(eventId: string, eventData: Record<string, unknown>): Promise<Event> {
+  const res = await fetch(`${API_BASE_URL}/api/events/${eventId}`, {
+    method: 'PUT',
+    headers: getHeaders(),
+    body: JSON.stringify(eventData),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(Array.isArray(err.error) ? err.error.join(', ') : err.error || 'Failed to update event');
+  }
+  return res.json();
+}
+
+export async function deleteEventApi(eventId: string): Promise<void> {
+  const res = await fetch(`${API_BASE_URL}/api/events/${eventId}`, {
+    method: 'DELETE',
+    headers: getHeaders(),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(Array.isArray(err.error) ? err.error.join(', ') : err.error || 'Failed to delete event');
+  }
+}
+
+export async function addSeatsApi(eventId: string, seats: number): Promise<Event> {
+  const res = await fetch(`${API_BASE_URL}/api/events/${eventId}/add-seats`, {
+    method: 'POST',
+    headers: getHeaders(),
+    body: JSON.stringify({ seats }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(Array.isArray(err.error) ? err.error.join(', ') : err.error || 'Failed to add seats');
+  }
+  return res.json();
+}
+
+// Booking API
+export async function bookEventApi(eventId: string, tickets: number): Promise<Booking> {
+  const res = await fetch(`${API_BASE_URL}/api/events/${eventId}/book`, {
+    method: 'POST',
+    headers: getHeaders(),
+    body: JSON.stringify({ tickets }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(Array.isArray(err.error) ? err.error.join(', ') : err.error || 'Booking failed');
+  }
+  return res.json();
 }

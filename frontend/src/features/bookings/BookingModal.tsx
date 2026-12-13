@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { X, Calendar, MapPin, AlertCircle, CheckCircle2, Ticket } from 'lucide-react';
 import { formatCurrency, formatDate } from '../../lib/utils';
 import { Event } from '../../types';
+import { bookEventApi } from '../../services/api';
 
 const bookingSchema = z.object({
   tickets: z.coerce
@@ -20,22 +21,6 @@ interface BookingModalProps {
   event: Event;
   onClose: () => void;
   onBooked?: () => void;
-}
-
-async function postBooking(eventId: string, tickets: number, authToken: string | null): Promise<void> {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-  if (authToken) headers.Authorization = `Bearer ${authToken}`;
-
-  const res = await fetch(`/api/events/${eventId}/book`, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ tickets }),
-  });
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(Array.isArray(err.error) ? err.error.join(', ') : err.error || 'Booking failed');
-  }
 }
 
 export const BookingModal: React.FC<BookingModalProps> = ({ event, onClose, onBooked }) => {
@@ -61,8 +46,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({ event, onClose, onBo
     setServerError(null);
     setLoading(true);
     try {
-      const token = localStorage.getItem('eventra_token');
-      await postBooking(event.id, data.tickets, token);
+      await bookEventApi(event.id, data.tickets);
       setSuccessMsg(true);
       onBooked?.();
       setTimeout(() => onClose(), 1800);

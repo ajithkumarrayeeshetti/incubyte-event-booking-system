@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../features/auth/AuthContext';
 import { ShieldCheck, Plus, Edit, Trash2, Users, Search, Calendar } from 'lucide-react';
 import { Event } from '../types';
-import { fetchEvents } from '../services/api';
+import { fetchEvents, createEventApi, updateEventApi, deleteEventApi, addSeatsApi } from '../services/api';
 import { formatCurrency, formatDate } from '../lib/utils';
 import { getEventImage } from '../lib/images';
 import { EventFormModal } from '../features/admin/EventFormModal';
@@ -39,22 +39,7 @@ export const Admin: React.FC = () => {
 
   const handleCreateEvent = async (eventData: Record<string, unknown>) => {
     try {
-      const token = localStorage.getItem('eventra_token');
-      const res = await fetch('/api/events', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(eventData),
-      });
-
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err.error || 'Failed to create event');
-      }
-
-      const newEvent = await res.json();
+      const newEvent = await createEventApi(eventData);
       setEvents(prev => [newEvent, ...prev]);
       setShowCreateModal(false);
     } catch (err: unknown) {
@@ -64,22 +49,7 @@ export const Admin: React.FC = () => {
 
   const handleUpdateEvent = async (eventData: Record<string, unknown>) => {
     try {
-      const token = localStorage.getItem('eventra_token');
-      const res = await fetch(`/api/events/${editingEvent?.id}`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(eventData),
-      });
-
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err.error || 'Failed to update event');
-      }
-
-      const updatedEvent = await res.json();
+      const updatedEvent = await updateEventApi(editingEvent?.id!, eventData);
       setEvents(prev => prev.map(e => e.id === editingEvent?.id ? updatedEvent : e));
       setEditingEvent(null);
     } catch (err: unknown) {
@@ -90,19 +60,7 @@ export const Admin: React.FC = () => {
   const handleDeleteEvent = async () => {
     if (!deletingEvent) return;
     try {
-      const token = localStorage.getItem('eventra_token');
-      const res = await fetch(`/api/events/${deletingEvent.id}`, {
-        method: 'DELETE',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err.error || 'Failed to delete event');
-      }
-
+      await deleteEventApi(deletingEvent.id);
       setEvents(prev => prev.filter(e => e.id !== deletingEvent.id));
       setDeletingEvent(null);
     } catch (err: unknown) {
@@ -113,22 +71,7 @@ export const Admin: React.FC = () => {
   const handleAddSeats = async (seats: number) => {
     if (!addingSeatsEvent) return;
     try {
-      const token = localStorage.getItem('eventra_token');
-      const res = await fetch(`/api/events/${addingSeatsEvent.id}/add-seats`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ seats }),
-      });
-
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err.error || 'Failed to add seats');
-      }
-
-      const updatedEvent = await res.json();
+      const updatedEvent = await addSeatsApi(addingSeatsEvent.id, seats);
       setEvents(prev => prev.map(e => e.id === addingSeatsEvent.id ? updatedEvent : e));
       setAddingSeatsEvent(null);
     } catch (err: unknown) {
