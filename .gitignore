@@ -137,3 +137,14 @@ dist/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Bundles
+*.bundle
+
+# Coverage
+coverage
+*.lcov
+
+# Temp files
+*.tmp
+*.temp
