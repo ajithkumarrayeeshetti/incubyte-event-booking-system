@@ -41,6 +41,7 @@ export const Bookings: React.FC = () => {
 
   const canCancel = (b: Booking) =>
     b.status === 'CONFIRMED' &&
+    b.event.eventDate &&
     new Date(b.event.eventDate).getTime() > Date.now();
 
   if (loading) {

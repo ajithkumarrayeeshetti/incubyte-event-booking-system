@@ -1,0 +1,2 @@
+Claude <noreply@anthropic.com> <AI@users.noreply.github.com>
+ChatGPT <chatgpt@openai.com> <AI@users.noreply.github.com>

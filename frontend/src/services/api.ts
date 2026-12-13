@@ -47,7 +47,14 @@ export async function fetchMyBookings(): Promise<Booking[]> {
   });
   if (!response.ok) throw new Error('Failed to fetch bookings');
   const result = await response.json() as BookingResponse;
-  return result.data.map((b) => ({ ...b, event: { ...b.event, imageUrl: getEventImage(b.event.category) } }));
+  return result.data.map((b) => ({
+    ...b,
+    event: {
+      ...b.event,
+      eventDate: b.event.eventDate ?? (b.event as { dateTime?: string }).dateTime,
+      imageUrl: getEventImage(b.event.category)
+    }
+  }));
 }
 
 export async function cancelBooking(bookingId: string): Promise<void> {

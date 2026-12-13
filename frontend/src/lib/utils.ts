@@ -7,8 +7,10 @@ export function formatCurrency(amount: number | string): string {
   }).format(num);
 }
 
-export function formatDate(dateString: string): string {
+export function formatDate(dateString: string | undefined | null): string {
+  if (!dateString) return 'Invalid date';
   const date = new Date(dateString);
+  if (isNaN(date.getTime())) return 'Invalid date';
   return new Intl.DateTimeFormat('en-IN', {
     weekday: 'short',
     day: 'numeric',
@@ -19,8 +21,10 @@ export function formatDate(dateString: string): string {
   }).format(date);
 }
 
-export function formatShortDate(dateString: string): { month: string; day: string } {
+export function formatShortDate(dateString: string | undefined | null): { month: string; day: string } {
+  if (!dateString) return { month: '---', day: '---' };
   const date = new Date(dateString);
+  if (isNaN(date.getTime())) return { month: '---', day: '---' };
   const month = date.toLocaleString('en-IN', { month: 'short' }).toUpperCase();
   const day = date.getDate().toString();
   return { month, day };
