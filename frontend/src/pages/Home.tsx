@@ -8,7 +8,7 @@ import { EventCard } from '../components/events/EventCard';
 import { EmptyState } from '../components/feedback/EmptyState';
 import { BookingModal } from '../features/bookings/BookingModal';
 import { useAuth } from '../features/auth/AuthContext';
-import { LogIn } from 'lucide-react';
+import { LogIn, CheckCircle2 } from 'lucide-react';
 
 export const Home: React.FC = () => {
   const { isAuthenticated } = useAuth();
@@ -18,6 +18,7 @@ export const Home: React.FC = () => {
   const [filters, setFilters] = useState<SearchFilters>({});
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
   const [showAuth, setShowAuth] = useState(false);
+  const [bookingSuccess, setBookingSuccess] = useState(false);
 
   const fetch = useCallback(async () => {
     setLoading(true);
@@ -45,6 +46,12 @@ export const Home: React.FC = () => {
       return;
     }
     setSelectedEvent(event);
+  };
+
+  const handleBookingSuccess = () => {
+    setSelectedEvent(null);
+    setBookingSuccess(true);
+    setTimeout(() => setBookingSuccess(false), 3000);
   };
 
   return (
@@ -109,7 +116,25 @@ export const Home: React.FC = () => {
       )}
 
       {selectedEvent && (
-        <BookingModal event={selectedEvent} onClose={() => setSelectedEvent(null)} />
+        <BookingModal event={selectedEvent} onClose={() => setSelectedEvent(null)} onBooked={handleBookingSuccess} />
+      )}
+
+      {bookingSuccess && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-navy/60 backdrop-blur-sm">
+          <div className="w-full max-w-md bg-white rounded-dialog shadow-xl border border-border p-8 text-center space-y-4">
+            <div className="mx-auto w-16 h-16 rounded-full bg-green-50 flex items-center justify-center">
+              <CheckCircle2 size={32} className="text-semantic-success" />
+            </div>
+            <h3 className="font-heading font-bold text-xl text-brand-navy">Booking Confirmed</h3>
+            <p className="text-sm text-text-secondary">Your tickets have been booked successfully.</p>
+            <button
+              onClick={() => setBookingSuccess(false)}
+              className="w-full py-2.5 bg-brand-crimson hover:bg-brand-crimson-hover text-white font-semibold text-sm rounded-button transition-colors"
+            >
+              Continue Exploring
+            </button>
+          </div>
+        </div>
       )}
 
       {showAuth && (

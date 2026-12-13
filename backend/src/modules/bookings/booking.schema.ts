@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const bookingSchema = z.object({
-  tickets: z.number().int().min(1)
+  tickets: z.coerce.number().int().min(1)
 });
 
 export type BookingInput = z.infer<typeof bookingSchema>;
