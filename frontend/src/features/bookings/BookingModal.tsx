@@ -7,7 +7,11 @@ import { formatCurrency, formatDate } from '../../lib/utils';
 import { Event } from '../../types';
 
 const bookingSchema = z.object({
-  tickets: z.number({ invalid_type_error: 'Enter a number' }).int('Tickets must be a whole number').min(1, 'Select at least 1 ticket').max(10, 'Maximum 10 tickets per booking'),
+  tickets: z.coerce
+    .number({ invalid_type_error: 'Enter a number' })
+    .int('Tickets must be a whole number')
+    .min(1, 'Select at least 1 ticket')
+    .max(10, 'Maximum 10 tickets per booking'),
 });
 
 type BookingFormData = z.infer<typeof bookingSchema>;
@@ -130,7 +134,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({ event, onClose, onBo
                 type="number"
                 min={1}
                 max={Math.min(10, event.availableSeats)}
-                {...register('tickets')}
+                {...register('tickets', { valueAsNumber: true })}
                 className="w-16 px-3 py-2.5 bg-white border border-border rounded-input text-center text-sm font-semibold text-text-primary focus:outline-none focus:ring-2 focus:ring-brand-crimson/20 focus:border-brand-crimson"
               />
               <button

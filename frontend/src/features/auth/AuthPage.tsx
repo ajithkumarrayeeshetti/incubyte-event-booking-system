@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -21,7 +22,10 @@ const registerSchema = z.object({
 export const AuthPage: React.FC = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [mode, setMode] = useState<'login' | 'register'>(
+    searchParams.get('mode') === 'register' ? 'register' : 'login'
+  );
   const [serverError, setServerError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -78,7 +82,10 @@ export const AuthPage: React.FC = () => {
         {/* Tab Switcher */}
         <div className="grid grid-cols-2 border-b border-border">
           <button
-            onClick={() => setMode('login')}
+            onClick={() => {
+              setMode('login');
+              setSearchParams({}, { replace: true });
+            }}
             className={`py-4 text-sm font-semibold transition-colors ${
               mode === 'login'
                 ? 'text-brand-navy border-b-2 border-brand-crimson'
@@ -88,7 +95,10 @@ export const AuthPage: React.FC = () => {
             Sign In
           </button>
           <button
-            onClick={() => setMode('register')}
+            onClick={() => {
+              setMode('register');
+              setSearchParams({ mode: 'register' }, { replace: true });
+            }}
             className={`py-4 text-sm font-semibold transition-colors ${
               mode === 'register'
                 ? 'text-brand-navy border-b-2 border-brand-crimson'

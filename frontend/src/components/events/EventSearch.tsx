@@ -117,12 +117,16 @@ export const EventSearch: React.FC<EventSearchProps> = ({
       {showAdvanced && (
         <div className="pt-4 border-t border-border grid grid-cols-1 sm:grid-cols-3 gap-4 items-end animate-fade-in">
           <div>
-            <label className="block text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1">
+            <label
+              htmlFor="min-price"
+              className="block text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1"
+            >
               Min Price (₹)
             </label>
             <div className="relative">
               <IndianRupee size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" />
               <input
+                id="min-price"
                 type="number"
                 value={minPrice}
                 onChange={(e) => setMinPrice(e.target.value)}
@@ -133,12 +137,16 @@ export const EventSearch: React.FC<EventSearchProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1">
+            <label
+              htmlFor="max-price"
+              className="block text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1"
+            >
               Max Price (₹)
             </label>
             <div className="relative">
               <IndianRupee size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" />
               <input
+                id="max-price"
                 type="number"
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(e.target.value)}
@@ -151,6 +159,7 @@ export const EventSearch: React.FC<EventSearchProps> = ({
           <div>
             <button
               type="button"
+              data-testid="apply-price-filter"
               onClick={handlePriceApply}
               className="w-full py-2 px-4 bg-brand-navy hover:bg-black text-white text-sm font-semibold rounded-button transition-colors"
             >

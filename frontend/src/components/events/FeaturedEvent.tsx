@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Event } from '../../types';
-import { getEventImage } from '../../lib/images';
+import { getHeroImage } from '../../lib/images';
 import { formatCurrency, formatDate } from '../../lib/utils';
 import { Calendar, MapPin, Ticket, ChevronLeft, ChevronRight } from 'lucide-react';
 
@@ -15,7 +15,7 @@ export const FeaturedEvent: React.FC<FeaturedEventProps> = ({ events, onBookEven
   if (!events || events.length === 0) return null;
 
   const currentEvent = events[currentIndex] || events[0];
-  const imageUrl = getEventImage(currentEvent.category, currentEvent.imageUrl);
+  const imageUrl = getHeroImage(currentEvent.category);
 
   const handlePrev = () => {
     setCurrentIndex((prev) => (prev === 0 ? events.length - 1 : prev - 1));
@@ -26,37 +26,32 @@ export const FeaturedEvent: React.FC<FeaturedEventProps> = ({ events, onBookEven
   };
 
   return (
-    <section className="relative w-full rounded-featured overflow-hidden shadow-lg border border-border bg-brand-navy text-white">
-      {/* Background Image with Dark Gradient Overlay */}
+    <section className="relative w-full rounded-featured overflow-hidden shadow-xl border border-border bg-brand-navy text-white">
+      {/* Background Image with Controlled Editorial Gradient Overlay */}
       <div className="absolute inset-0 z-0">
         <img
           src={imageUrl}
           alt={currentEvent.name}
-          className="w-full h-full object-cover object-center opacity-40 transition-opacity duration-500"
+          className="w-full h-full object-cover object-center opacity-55 transition-opacity duration-500 scale-105"
+          fetchPriority="high"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-brand-navy via-brand-navy/70 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-brand-navy via-brand-navy/60 to-transparent" />
       </div>
 
       {/* Content Area */}
-      <div className="relative z-10 p-6 sm:p-10 lg:p-12 min-h-[380px] sm:min-h-[440px] flex flex-col justify-end">
+      <div className="relative z-10 p-6 sm:p-10 lg:p-12 min-h-[400px] sm:min-h-[460px] flex flex-col justify-end">
         <div className="max-w-3xl space-y-4">
-          {/* Category Badge & Code */}
           <div className="flex items-center gap-3">
-            <span className="px-3 py-1 bg-brand-crimson text-white text-xs font-bold uppercase tracking-wider rounded-full shadow-sm">
+            <span className="px-3.5 py-1.5 bg-brand-crimson text-white text-xs font-bold uppercase tracking-wider rounded-full shadow-sm">
               {currentEvent.category}
-            </span>
-            <span className="text-xs font-mono text-gray-300 tracking-wider">
-              CODE: {currentEvent.code}
             </span>
           </div>
 
-          {/* Event Title */}
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-extrabold tracking-tight leading-tight text-white">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-extrabold tracking-tight leading-tight text-white drop-shadow-sm">
             {currentEvent.name}
           </h1>
 
-          {/* Metadata Grid */}
-          <div className="flex flex-wrap items-center gap-6 text-sm text-gray-200 pt-1">
+          <div className="flex flex-wrap items-center gap-6 text-sm text-gray-200 pt-1 font-medium">
             <div className="flex items-center gap-2">
               <Calendar size={18} className="text-brand-crimson" />
               <span>{formatDate(currentEvent.eventDate)}</span>
@@ -65,47 +60,45 @@ export const FeaturedEvent: React.FC<FeaturedEventProps> = ({ events, onBookEven
               <MapPin size={18} className="text-brand-crimson" />
               <span>{currentEvent.venue}</span>
             </div>
-            <div className="flex items-center gap-2 font-semibold text-white">
+            <div className="flex items-center gap-2 font-bold text-white">
               <Ticket size={18} className="text-brand-crimson" />
-              <span>{formatCurrency(currentEvent.ticketPrice)} / ticket</span>
+              <span>From {formatCurrency(currentEvent.ticketPrice)}</span>
             </div>
           </div>
 
-          {/* Actions */}
-          <div className="pt-4 flex items-center gap-4">
+          <div className="pt-4 flex flex-wrap items-center gap-4">
             <button
               onClick={() => onBookEvent(currentEvent)}
-              className="px-6 py-3 bg-brand-crimson hover:bg-brand-crimson-hover text-white font-semibold text-sm rounded-button transition-all shadow-md flex items-center gap-2"
+              className="px-6 py-3.5 bg-brand-crimson hover:bg-brand-crimson-hover text-white font-semibold text-sm rounded-button transition-all shadow-md flex items-center gap-2"
             >
               <Ticket size={18} />
               Book Tickets Now
             </button>
             <span className="text-xs text-gray-300 font-medium">
-              {currentEvent.availableSeats} seats remaining
+              {currentEvent.availableSeats} seats available
             </span>
           </div>
         </div>
       </div>
 
-      {/* Manual Slider Navigation (If > 1 event) */}
       {events.length > 1 && (
-        <div className="absolute bottom-6 right-6 z-20 flex items-center gap-2">
+        <div className="absolute bottom-6 right-6 z-20 flex items-center gap-2 bg-black/30 backdrop-blur-md p-1.5 rounded-full border border-white/10">
           <button
             onClick={handlePrev}
-            className="p-2 bg-white/10 hover:bg-white/20 backdrop-blur-md rounded-full text-white transition-colors"
+            className="p-2 hover:bg-white/20 rounded-full text-white transition-colors"
             aria-label="Previous featured event"
           >
-            <ChevronLeft size={20} />
+            <ChevronLeft size={18} />
           </button>
-          <span className="text-xs font-medium text-white/80 px-2">
+          <span className="text-xs font-semibold text-white px-2">
             {currentIndex + 1} / {events.length}
           </span>
           <button
             onClick={handleNext}
-            className="p-2 bg-white/10 hover:bg-white/20 backdrop-blur-md rounded-full text-white transition-colors"
+            className="p-2 hover:bg-white/20 rounded-full text-white transition-colors"
             aria-label="Next featured event"
           >
-            <ChevronRight size={20} />
+            <ChevronRight size={18} />
           </button>
         </div>
       )}

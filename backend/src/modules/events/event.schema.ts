@@ -28,7 +28,20 @@ export const createEventSchema = z.object({
     .max(1000000, 'Too many seats'),
 });
 
+export const searchEventSchema = z.object({
+  name: z.string().optional(),
+  venue: z.string().optional(),
+  category: z.string().optional(),
+  startDate: z.coerce.date().optional(),
+  endDate: z.coerce.date().optional(),
+  minPrice: z.coerce.number().optional(),
+  maxPrice: z.coerce.number().optional(),
+  page: z.coerce.number().optional(),
+  limit: z.coerce.number().optional(),
+});
+
 export type CreateEventInput = z.infer<typeof createEventSchema>;
+export type SearchEventInput = z.infer<typeof searchEventSchema>;
 export type EventResponse = {
   id: string;
   code: string;

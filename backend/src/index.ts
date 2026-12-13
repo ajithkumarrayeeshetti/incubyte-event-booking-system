@@ -1,1 +1,1 @@
-﻿console.log('init');
+﻿import './server.js';

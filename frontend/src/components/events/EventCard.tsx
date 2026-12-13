@@ -10,7 +10,7 @@ interface EventCardProps {
 }
 
 export const EventCard: React.FC<EventCardProps> = ({ event, onBook }) => {
-  const imageUrl = getEventImage(event.category, event.imageUrl);
+  const imageUrl = event.imageUrl || getEventImage(event.category);
   const { month, day } = formatShortDate(event.eventDate);
   const isSoldOut = event.availableSeats <= 0;
 

@@ -1,0 +1,9 @@
+[
+  { "category": "Concert", "filename": "concert.webp" },
+  { "category": "Music", "filename": "music.webp" },
+  { "category": "Comedy", "filename": "comedy.webp" },
+  { "category": "Sports", "filename": "sports.webp" },
+  { "category": "Theatre", "filename": "theatre.webp" },
+  { "category": "Conference", "filename": "conference.webp" },
+  { "category": "Workshop", "filename": "workshop.webp" }
+]
