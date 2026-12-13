@@ -1,12 +1,11 @@
 import { Request, Response } from 'express';
-import { ZodError } from 'zod';
 import { registerSchema, loginSchema } from './auth.schema';
 import { registerUser, loginUser } from './auth.service';
 
 export const register = async (req: Request, res: Response) => {
   const result = registerSchema.safeParse(req.body);
   if (!result.success) {
-    const issues = result.error.issues || (result.error as ZodError).errors || [];
+    const issues = result.error.issues;
     return res.status(400).json({ error: issues.map((e) => e.message) });
   }
 
@@ -24,7 +23,7 @@ export const register = async (req: Request, res: Response) => {
 export const login = async (req: Request, res: Response) => {
   const result = loginSchema.safeParse(req.body);
   if (!result.success) {
-    const issues = result.error.issues || (result.error as ZodError).errors || [];
+    const issues = result.error.issues;
     return res.status(400).json({ error: issues.map((e) => e.message) });
   }
 

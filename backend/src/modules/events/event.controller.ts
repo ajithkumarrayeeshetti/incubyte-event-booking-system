@@ -1,12 +1,11 @@
 import { Request, Response } from 'express';
-import { ZodError } from 'zod';
 import { createEventSchema, searchEventSchema } from './event.schema';
 import { createEvent as repoCreate, getEvents as repoGet, searchEvents as repoSearch, updateEvent as repoUpdate, deleteEvent as repoDelete, addSeats as repoAddSeats } from './event.repository';
 
 export const createEvent = async (req: Request, res: Response) => {
   const result = createEventSchema.safeParse(req.body);
   if (!result.success) {
-    const issues = result.error.issues || (result.error as ZodError).errors || [];
+    const issues = result.error.issues;
     return res.status(400).json({ error: issues.map((e) => e.message) });
   }
 
@@ -33,7 +32,7 @@ export const getEvents = async (_req: Request, res: Response) => {
 export const searchEvents = async (req: Request, res: Response) => {
   const result = searchEventSchema.safeParse(req.query);
   if (!result.success) {
-    const issues = result.error.issues || (result.error as ZodError).errors || [];
+    const issues = result.error.issues;
     return res.status(400).json({ error: issues.map((e) => e.message) });
   }
 

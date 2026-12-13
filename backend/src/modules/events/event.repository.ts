@@ -87,7 +87,13 @@ export const addSeats = async (id: string, seats: number): Promise<EventResponse
 };
 
 export const searchEvents = async (input: SearchEventInput): Promise<EventResponse[]> => {
-  const where: Record<string, unknown> = {
+  const where: {
+    dateTime: { gt: Date };
+    name?: { contains: string; mode: 'insensitive' };
+    venue?: { contains: string; mode: 'insensitive' };
+    category?: { equals: string; mode: 'insensitive' };
+    ticketPrice?: { gte?: number; lte?: number };
+  } = {
     dateTime: { gt: new Date() }
   };
 
@@ -100,9 +106,8 @@ export const searchEvents = async (input: SearchEventInput): Promise<EventRespon
     if (input.maxPrice !== undefined) where.ticketPrice.lte = input.maxPrice;
   }
   if (input.startDate || input.endDate) {
-    where.dateTime = {};
-    if (input.startDate) where.dateTime.gte = input.startDate;
-    if (input.endDate) where.dateTime.lte = input.endDate;
+    const current = where.dateTime;
+    where.dateTime = { gt: current.gt, ...(input.startDate && { gte: input.startDate }), ...(input.endDate && { lte: input.endDate }) };
   }
 
   const events = await prisma.event.findMany({

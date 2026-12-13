@@ -41,7 +41,7 @@ export const Bookings: React.FC = () => {
 
   const canCancel = (b: Booking) =>
     b.status === 'CONFIRMED' &&
-    new Date(b.event.eventDate || (b.event as Event & { dateTime?: string }).dateTime).getTime() > Date.now();
+    new Date(b.event.eventDate).getTime() > Date.now();
 
   if (loading) {
     return (
@@ -105,7 +105,7 @@ export const Bookings: React.FC = () => {
                     <div className="mt-2 space-y-1.5 text-sm text-text-secondary">
                       <div className="flex items-center gap-1.5">
                         <Calendar size={14} className="text-brand-crimson flex-shrink-0" />
-                        {formatDate(b.event.eventDate || (b.event as Event & { dateTime?: string }).dateTime)}
+                        {formatDate(b.event.eventDate)}
                       </div>
                       <div className="flex items-center gap-1.5">
                         <MapPin size={14} className="text-brand-crimson flex-shrink-0" />

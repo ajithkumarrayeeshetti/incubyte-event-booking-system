@@ -30,7 +30,7 @@ export const Home: React.FC = () => {
       if (err instanceof Error && err.message === 'UNAUTHORIZED') {
         setError('SIGNIN_REQUIRED');
       } else {
-        setError(err.message || 'Failed to fetch events');
+        setError(err instanceof Error ? err.message : 'Failed to fetch events');
       }
     }
     setLoading(false);

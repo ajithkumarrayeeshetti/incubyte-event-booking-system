@@ -12,11 +12,14 @@ app.use(helmet());
 app.use(cors());
 app.use(express.json({ limit: '10kb' }));
 
-const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 100,
-});
-app.use('/api/', limiter);
+// Disable rate limiter in test environment
+if (!process.env.DISABLE_RATE_LIMIT) {
+  const limiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 100,
+  });
+  app.use('/api/', limiter);
+}
 
 app.use('/api/auth', authRoutes);
 app.use('/api/events', eventRoutes);

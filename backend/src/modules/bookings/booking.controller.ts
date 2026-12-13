@@ -1,5 +1,4 @@
 import { Response } from 'express';
-import { ZodError } from 'zod';
 import { bookingSchema, cancelBookingSchema } from './booking.schema';
 import { createBooking, getBookingsByUser, cancelBooking as repoCancel } from './booking.repository';
 import { AuthRequest } from '../../middleware/auth.middleware';
@@ -7,7 +6,7 @@ import { AuthRequest } from '../../middleware/auth.middleware';
 export const bookEvent = async (req: AuthRequest, res: Response) => {
   const result = bookingSchema.safeParse(req.body);
   if (!result.success) {
-    const issues = result.error.issues || (result.error as ZodError).errors || [];
+    const issues = result.error.issues;
     return res.status(400).json({ error: issues.map((e) => e.message) });
   }
 
@@ -35,7 +34,7 @@ export const getMyBookings = async (_req: AuthRequest, res: Response) => {
 export const cancelBooking = async (req: AuthRequest, res: Response) => {
   const result = cancelBookingSchema.safeParse({ bookingId: req.params.id });
   if (!result.success) {
-    const issues = result.error.issues || (result.error as ZodError).errors || [];
+    const issues = result.error.issues;
     return res.status(400).json({ error: issues.map((e) => e.message) });
   }
 
